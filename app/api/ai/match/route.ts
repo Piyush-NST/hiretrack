@@ -66,12 +66,15 @@ export async function POST(request: NextRequest) {
 
     const { jobDescription, resumeText, applicationId } = parsed.data;
 
-    // ── Call Gemini ──
+    // ── Call AI Service ──
     let result;
     try {
       result = await analyzeResumeMatch(jobDescription, resumeText);
     } catch (err) {
-      console.error('Gemini API error:', err);
+      console.error('AI match service error:', err);
+      if (err instanceof SyntaxError) {
+        return errorResponse('AI response parse error', 500);
+      }
       return errorResponse('AI service error', 500);
     }
 
